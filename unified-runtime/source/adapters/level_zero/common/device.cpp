@@ -301,6 +301,60 @@ getZesDeviceData(ur_device_handle_t Device) {
   return {ZesDevice, ZesDeviceData, UR_RESULT_SUCCESS};
 }
 
+// Whether the Sysman device is shared by several root devices, e.g. the tiles
+// of a multi-tile GPU exposed as root devices in FLAT hierarchy mode.
+static bool isZesDeviceShared(ur_device_handle_t Device,
+                              zes_device_handle_t ZesDevice) {
+  size_t Count = 0;
+  for (const auto &[ZeDevice, ZesDeviceData] :
+       Device->Platform->ZedeviceToZesDeviceMap) {
+    if (ZesDeviceData.ZesDevice == ZesDevice && ++Count > 1)
+      return true;
+  }
+  return false;
+}
+
+// Sum the free memory of the Sysman memory modules belonging to the device.
+static ur_result_t getFreeMemoryFromSysman(ur_device_handle_t Device,
+                                           uint64_t &FreeMemory) {
+  auto [ZesDevice, ZesDeviceData, Result] = getZesDeviceData(Device);
+  if (Result != UR_RESULT_SUCCESS)
+    return Result;
+
+  uint32_t MemCount = 0;
+  if (ZE_CALL_NOCHECK(zesDeviceEnumMemoryModules,
+                      (ZesDevice, &MemCount, nullptr)) != ZE_RESULT_SUCCESS ||
+      MemCount == 0) {
+    return UR_RESULT_ERROR_UNSUPPORTED_ENUMERATION;
+  }
+  std::vector<zes_mem_handle_t> ZesMemHandles(MemCount);
+  ZE2UR_CALL(zesDeviceEnumMemoryModules,
+             (ZesDevice, &MemCount, ZesMemHandles.data()));
+
+  // A root device owning the whole Sysman device reports memory from all
+  // memory modules since that is what is available in the default implicit
+  // scaling mode. Sub-devices, and root devices sharing the Sysman device with
+  // other root devices, only report memory local to them; counting all modules
+  // there would attribute an allocation made on one tile to every tile.
+  const bool OnlyLocalModules =
+      ZesDeviceData.SubDevice || isZesDeviceShared(Device, ZesDevice);
+  bool FoundModule = false;
+  FreeMemory = 0;
+  for (auto &ZesMemHandle : ZesMemHandles) {
+    ZesStruct<zes_mem_properties_t> ZesMemProperties;
+    ZE2UR_CALL(zesMemoryGetProperties, (ZesMemHandle, &ZesMemProperties));
+    if (OnlyLocalModules &&
+        ZesDeviceData.SubDeviceId != ZesMemProperties.subdeviceId)
+      continue;
+    ZesStruct<zes_mem_state_t> ZesMemState;
+    ZE2UR_CALL(zesMemoryGetState, (ZesMemHandle, &ZesMemState));
+    FreeMemory += ZesMemState.free;
+    FoundModule = true;
+  }
+  return FoundModule ? UR_RESULT_SUCCESS
+                     : UR_RESULT_ERROR_UNSUPPORTED_ENUMERATION;
+}
+
 ur_result_t urDeviceGetInfo(
     /// [in] handle of the device instance
     ::ur_device_handle_t DeviceOpque,
@@ -934,65 +988,24 @@ ur_result_t urDeviceGetInfo(
         return ReturnValue(uint64_t{0});
       }
 
-      auto [ZesDevice, ZesDeviceData, Result] = getZesDeviceData(Device);
-      (void)ZesDeviceData;
-      if (Result != UR_RESULT_SUCCESS) {
-        return Result;
-      }
-
       // Verify the query actually works so the enumeration isn't falsely
       // advertised as supported.
-      uint32_t MemCount = 0;
-      if (ZE_CALL_NOCHECK(zesDeviceEnumMemoryModules,
-                          (ZesDevice, &MemCount, nullptr)) !=
-              ZE_RESULT_SUCCESS ||
-          MemCount == 0) {
-        return UR_RESULT_ERROR_UNSUPPORTED_ENUMERATION;
-      }
-
+      uint64_t FreeMemory = 0;
+      UR_CALL(getFreeMemoryFromSysman(Device, FreeMemory));
       return ReturnValue(uint64_t{0});
     }
 
     // Calculate the global memory size as the max limit that can be reported as
     // "free" memory for the user to allocate.
     uint64_t GlobalMemSize = calculateGlobalMemSize(Device);
-    // Only report device memory which zeMemAllocDevice can allocate from.
-    // Currently this is only the one enumerated with ordinal 0.
-    uint64_t FreeMemory = 0;
-    uint32_t MemCount = 0;
 
     if (auto CoreUsableMemSize = getDeviceUsableMemSizeFromCore(Device)) {
       return ReturnValue(std::min(GlobalMemSize, *CoreUsableMemSize));
     }
 
-    auto [ZesDevice, ZesDeviceData, Result] = getZesDeviceData(Device);
-    if (Result != UR_RESULT_SUCCESS)
-      return Result;
-
-    ZE2UR_CALL(zesDeviceEnumMemoryModules, (ZesDevice, &MemCount, nullptr));
-    if (MemCount != 0) {
-      std::vector<zes_mem_handle_t> ZesMemHandles(MemCount);
-      ZE2UR_CALL(zesDeviceEnumMemoryModules,
-                 (ZesDevice, &MemCount, ZesMemHandles.data()));
-      for (auto &ZesMemHandle : ZesMemHandles) {
-        ZesStruct<zes_mem_properties_t> ZesMemProperties;
-        ZE2UR_CALL(zesMemoryGetProperties, (ZesMemHandle, &ZesMemProperties));
-        // For root-device report memory from all memory modules since that
-        // is what totally available in the default implicit scaling mode.
-        // For sub-devices only report memory local to them.
-        if (ZesDeviceData.SubDeviceId == ZesMemProperties.subdeviceId ||
-            !ZesDeviceData.SubDevice) {
-          ZesStruct<zes_mem_state_t> ZesMemState;
-          ZE2UR_CALL(zesMemoryGetState, (ZesMemHandle, &ZesMemState));
-          FreeMemory += ZesMemState.free;
-        }
-      }
-    }
-    if (MemCount > 0) {
-      return ReturnValue(std::min(GlobalMemSize, FreeMemory));
-    } else {
-      return UR_RESULT_ERROR_UNSUPPORTED_ENUMERATION;
-    }
+    uint64_t FreeMemory = 0;
+    UR_CALL(getFreeMemoryFromSysman(Device, FreeMemory));
+    return ReturnValue(std::min(GlobalMemSize, FreeMemory));
   }
   case UR_DEVICE_INFO_MEMORY_CLOCK_RATE: {
     // If there are not any memory modules then return 0.
