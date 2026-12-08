@@ -974,14 +974,30 @@ ur_result_t urDeviceGetInfo(
       std::vector<zes_mem_handle_t> ZesMemHandles(MemCount);
       ZE2UR_CALL(zesDeviceEnumMemoryModules,
                  (ZesDevice, &MemCount, ZesMemHandles.data()));
+      // COMPOSITE root devices (a card that still has ZE subdevices) expose
+      // the full implicit-scaling pool, so every Sysman memory module is
+      // counted. Otherwise only modules local to this device's subdeviceId
+      // are counted.
+      //
+      // ZE_FLAT_DEVICE_HIERARCHY=FLAT on multi-tile GPUs (e.g. PVC Max 1550)
+      // exposes each tile as a root ZE device (isSubDevice() == false) that
+      // still carries a distinct subdeviceId. Treating those like COMPOSITE
+      // roots via "!ZesDeviceData.SubDevice => include all modules" made
+      // every tile report the entire shared HBM pool, so an allocation on
+      // tile 0 also reduced free_memory on tile 1 (GSD-12043). Prefer ZE
+      // device properties for the id: Sysman UUID mapping can report
+      // onSubdevice=false for every FLAT tile even when SubDeviceId differs.
+      const bool IsCompositeRoot =
+          !Device->isSubDevice() && !Device->SubDevices.empty();
+      const uint32_t DeviceSubdeviceId =
+          Device->ZeDeviceProperties->subdeviceId;
       for (auto &ZesMemHandle : ZesMemHandles) {
         ZesStruct<zes_mem_properties_t> ZesMemProperties;
         ZE2UR_CALL(zesMemoryGetProperties, (ZesMemHandle, &ZesMemProperties));
-        // For root-device report memory from all memory modules since that
-        // is what totally available in the default implicit scaling mode.
-        // For sub-devices only report memory local to them.
-        if (ZesDeviceData.SubDeviceId == ZesMemProperties.subdeviceId ||
-            !ZesDeviceData.SubDevice) {
+        const bool ModuleMatchesDevice =
+            ZesMemProperties.subdeviceId == DeviceSubdeviceId ||
+            ZesMemProperties.subdeviceId == ZesDeviceData.SubDeviceId;
+        if (IsCompositeRoot || ModuleMatchesDevice) {
           ZesStruct<zes_mem_state_t> ZesMemState;
           ZE2UR_CALL(zesMemoryGetState, (ZesMemHandle, &ZesMemState));
           FreeMemory += ZesMemState.free;
