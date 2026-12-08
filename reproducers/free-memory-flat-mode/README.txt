@@ -1,70 +1,142 @@
-Reproducers of wrong free memory reported for FLAT-mode tiles
-=============================================================
+GSD-12043: free memory on a two-tile PVC with an LTS driver
+=========================================================
 
-In FLAT hierarchy mode on a 2-tile GPU (e.g. Intel Data Center GPU Max 1550),
-allocating memory on tile 0 is reported as consumed on both tiles.
+The affected configuration is an Intel Data Center GPU Max 1550 in FLAT
+hierarchy mode. An allocation on tile 0 can reduce the reported free memory
+of both tiles; an allocation on tile 1 can leave the reported values unchanged.
+COMPOSITE mode is the whole-card control case.
+
+These are hardened versions of the ticket's reproducers, not verbatim copies.
+orig.cpp retains the original 60-GiB allocation; repro.cpp defaults to 16 GiB.
+Both use sycl_memory_test.hpp and memory_accounting.hpp. They warm up the
+target queue, touch the allocation, wait for completion, and check signed byte
+deltas for every GPU, including recovery after free. Only the target device
+may lose the allocation size; other devices must remain within tolerance.
+This tests the tile-local expectation in the ticket's March 3 native-L0 log,
+rather than only the aggregate reduction checked by the original program.
+
+Run on an otherwise idle machine. Other processes' allocations and releases
+can cause a failure; a FAIL alone does not identify the driver/runtime cause.
+The default tolerance is 128 MiB per device, not integer-GiB rounding.
 
 Files
 -----
-  orig.cpp       original SYCL reproducer (allocates 60 GiB on the given GPU)
-  repro.cpp      the same program allocating 16 GiB, for smaller GPUs
-  build.sh       original build and run script of the reporter
-  bug_test.bats  original test of the reporter (needs the reporter's test
-                 harness, so it is not run by run_all.sh)
-  l0_probe.cpp   Level Zero probe: checks whether the driver supports the core
-                 usable-memory extension and which Sysman device and memory
-                 modules each GPU maps to
-  run_all.sh     builds and runs all of the above and prints a summary
+  orig.cpp                  60-GiB SYCL entry point
+  repro.cpp                 16-GiB SYCL entry point
+  sycl_memory_test.hpp       shared allocation and reporting implementation
+  memory_accounting.hpp     signed, noise-tolerant per-device comparisons
+  memory_accounting_test.cpp hardware-independent accounting regression tests
+  l0_probe.cpp              read-only native topology and memory-module probe
+  run_all.sh                build, probe, discover, and run the test matrix
+  build.sh                  shortcut for orig / FLAT / v1 / legacy Sysman
+  bug_test.bats              self-contained tests; GPU runs require opt-in
 
-Running run_all.sh
-------------------
-The script can be run from any directory and takes no arguments. It builds
-everything in a temporary directory, which is removed afterwards.
+Build and run
+-------------
+Use a SYCL compiler and runtime built from the revision being investigated.
+Cherry-picking a commit does not update installed libraries. Build both UR
+Level Zero adapters if testing ADAPTERS="1 2", and ensure the selected runtime
+and adapters come from that build. The runner does not prove library provenance.
 
-With an installed oneAPI compiler (icpx is picked automatically):
+With an installed oneAPI toolchain:
 
   source <oneAPI install dir>/setvars.sh
-  ./reproducers/free-memory-flat-mode/run_all.sh
+  bash reproducers/free-memory-flat-mode/run_all.sh
 
-With a local build of this repository, from the repository root:
+With a local build, from the repository root:
 
+  set -o pipefail
   PATH=$PWD/build/bin:$PATH LD_LIBRARY_PATH=$PWD/build/lib \
   L0_INCLUDE=$PWD/build/_deps/level-zero-loader-src/include CXX=clang++ \
-  ./reproducers/free-memory-flat-mode/run_all.sh 2>&1 | tee run_all.log
+  bash reproducers/free-memory-flat-mode/run_all.sh 2>&1 | tee run_all.log
 
-L0_INCLUDE is only needed if the Level Zero development headers are not
-installed system-wide.
+L0_INCLUDE accepts headers installed under level_zero/ or directly in the
+given directory. L0_LIBDIR optionally selects the native probe's shared
+Level Zero loader library directory (also used as its runtime search path).
 
-Optional environment variables:
-  CXX          SYCL compiler (default: icpx if found, otherwise clang++)
-  HOST_CXX     compiler for the Level Zero probe (default: g++)
-  L0_INCLUDE   directory containing level_zero/ze_api.h
-  HIERARCHIES  hierarchy modes to test (default: "FLAT COMPOSITE")
-  ADAPTERS     Level Zero adapter versions to test (default: "1 2")
+The scripts work from any directory and build in a temporary directory.
+They do not remove files from the caller's directory. Each probe/test process
+has a timeout and core dumps are disabled.
 
-Quickest run of the bug case only:
+Environment variables
+---------------------
+  CXX               SYCL compiler executable; default icpx, then clang++
+  HOST_CXX          native probe compiler; default g++
+  L0_INCLUDE        optional Level Zero header directory
+  L0_LIBDIR         optional shared Level Zero loader directory
+  HIERARCHIES       default "FLAT COMPOSITE"
+  ADAPTERS          default "1 2"
+  SYSMAN_MODES      default "legacy standalone"
+  PROGRAMS          default "orig repro"
+  GPU_INDICES       allocation targets; default every enumerated GPU
+  ALLOCATION_MIB    override both entry points' allocation sizes
+  TOLERANCE_MIB     per-device tolerance; default 128
+  TIMEOUT_SECONDS   per-process limit; default 180
+  DISCOVERY_ONLY    set to 1 to run only probes and device discovery
 
-  HIERARCHIES=FLAT ADAPTERS=1 ./reproducers/free-memory-flat-mode/run_all.sh
+Both adapter-selection variables are set explicitly for each run. Legacy
+Sysman uses ZES_ENABLE_SYSMAN=1; standalone uses zesInit and UUID mapping.
+The UR initialization settings are set to match. Unset ZE_AFFINITY_MASK:
+hiding a tile defeats the intended topology test. GPU_INDICES limits which
+devices receive allocations without hiding their peers from the queries.
 
-Output
-------
-The script prints the probe output, the output of every run, and a summary
-table. Each run is classified as:
-  PASS       the drop in total free memory matched the allocation
-  FAIL       the program's assertion failed (the bug)
-  EXCEPTION  the free memory query threw, which is expected for tile 1 with
-             the fix on drivers without the core usable-memory extension
-  SKIP       the allocation did not fit on the GPU
+Start without allocating device memory:
 
-The exit status is 0 if nothing failed and 1 otherwise.
+  DISCOVERY_ONLY=1 bash reproducers/free-memory-flat-mode/run_all.sh
 
-Testing the fix
----------------
-The bug only shows on a 2-tile GPU (e.g. Max 1550) in FLAT mode with a driver
-that lacks the ZE_extension_device_usablemem_size_properties extension, such
-as the 1146 LTS line. On such a machine l0_probe shows both tiles with the same
-Sysman device handle and a single memory module.
+Then exercise both tiles through the ticket's legacy Sysman path:
 
-To test the fix rather than reproduce the bug, the build used through PATH and
-LD_LIBRARY_PATH must be built from the
-URL0_Dont_count_shared_Sysman_memory_modules_for_every_FLAT_tile branch.
+  HIERARCHIES=FLAT SYSMAN_MODES=legacy ADAPTERS=1 PROGRAMS=orig \
+  bash reproducers/free-memory-flat-mode/run_all.sh
+
+Standalone binaries accept:
+
+  orig.x --list
+  orig.x GPU_INDEX [allocation_MiB [tolerance_MiB]]
+  l0_probe [legacy|standalone]
+
+Interpretation
+--------------
+  PASS         allocation affected only the target and recovered within tolerance
+  FAIL         incorrect per-device delta or recovery (also check for other users)
+  ERROR        API failure, unexpected exception, crash, timeout, or bad protocol
+  UNSUPPORTED  free-memory aspect or native diagnostic capability unavailable
+  SKIP         allocation failed; no accounting result
+  LIST         device discovery succeeded; no allocation attempted
+  PROBE        native diagnostics succeeded; no allocation attempted
+
+The runner exits 1 on a failed test/build or execution error, 77 when there
+are unsupported/skipped cases but no failures, and 0 when all requested cases
+complete. Invalid runner configuration exits 2. DISCOVERY_ONLY success is
+not an allocation-accounting pass. Programs use 0/PASS, 1/FAIL, 2/ERROR,
+77/UNSUPPORTED and 78/SKIP; stdout is unbuffered and status is machine-readable.
+
+On the old driver described in the ticket, Sysman can expose only one unscoped
+module for both tiles. With df97ab54dfb1 (or its equivalent), free_memory may
+correctly be unsupported on BOTH FLAT tiles. The test reports this without
+allocating and exits 77, rather than calling it a pass or a failure. This
+validates neither numerical reporting nor a complete driver-side resolution:
+the runtime fix avoids returning data it cannot attribute to a tile.
+
+If the driver exposes reliable per-tile data, allocations on tile 0 and tile 1
+should each pass. Whole-card COMPOSITE queries should remain usable; an
+UNSUPPORTED result there needs investigation, not dismissal as the FLAT case.
+A newer driver's core usable-memory query can bypass the Sysman fallback.
+The native probe prints the advertised extension and, when supported by the
+headers, queries it. Native diagnostics do not prove which path SYCL used.
+
+The probe never allocates; it is not the allocation-based native-L0 reproducer
+described in the ticket. Legacy handles can differ even when tiles share a
+PCI function. Standalone Sysman handles may be shared. Compare PCI addresses,
+subdevice counts, IDs and module onSubdevice flags, not handle equality alone.
+An unscoped module's subdeviceId is not a valid tile ID.
+
+Local checks
+------------
+  g++ -std=c++17 memory_accounting_test.cpp -o /tmp/memory_accounting_test
+  /tmp/memory_accounting_test
+  bats bug_test.bats
+
+The Bats suite runs CPU-only checks by default. Set RUN_GPU_TESTS=1 to include
+the real runner; unsupported/skipped hardware coverage is reported as a skip.
+Do not opt in on a busy/shared machine without reserving the target GPUs.
