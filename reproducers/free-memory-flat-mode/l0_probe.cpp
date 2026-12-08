@@ -44,8 +44,8 @@ int main() {
       ze_bool_t onSub = 0;
       uint32_t subId = 0;
       ze_result_t r = zesDriverGetDeviceByUuidExp(zdrv, uuid, &zes, &onSub, &subId);
-      printf("dev %u: %s flags=0x%x subdeviceId=%u | zesByUuid r=0x%x onSubdevice=%d subId=%u\n",
-             i, p.name, p.flags, p.subdeviceId, r, onSub, subId);
+      printf("dev %u: %s flags=0x%x subdeviceId=%u | zesByUuid r=0x%x zesDevice=%p onSubdevice=%d subId=%u\n",
+             i, p.name, p.flags, p.subdeviceId, r, (void *)zes, onSub, subId);
       uint32_t nm = 0;
       zesDeviceEnumMemoryModules(zes, &nm, nullptr);
       std::vector<zes_mem_handle_t> mems(nm);
