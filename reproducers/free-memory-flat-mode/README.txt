@@ -140,3 +140,36 @@ Local checks
 The Bats suite runs CPU-only checks by default. Set RUN_GPU_TESTS=1 to include
 the real runner; unsupported/skipped hardware coverage is reported as a skip.
 Do not opt in on a busy/shared machine without reserving the target GPUs.
+
+Direct UR integration coverage
+------------------------------
+The adapter regression test also calls UR_DEVICE_INFO_GLOBAL_MEM_FREE
+directly, making both the size/support query and the value query even when
+the first reports unsupported. It checks legacy FLAT tiles with unscoped
+modules, a FLAT root with ZE_AFFINITY_MASK=0, COMPOSITE partitioned tiles,
+and a COMBINED whole-card device imported from its native handle.
+
+For an existing standalone UR build with tests enabled (here build-ur), run
+from the repository root:
+
+  cmake --build build-ur --target free_memory_info-test sysman_free_memory-test
+  build/bin/llvm-lit -a \
+    build-ur/test/adapters/level_zero/urDeviceGetInfoFreeMemory.cpp \
+    build-ur/test/adapters/level_zero/sysman_free_memory.cpp
+
+Enable UR_BUILD_ADAPTER_L0 and UR_BUILD_ADAPTER_L0_V2 in that build to cover
+both adapters. The LIT test starts separate processes for legacy/standalone
+Sysman and FLAT/COMPOSITE/COMBINED modes; it controls the affinity mask itself.
+This does not change the run_all.sh command or its allocation-based matrix.
+
+These UR tests allocate no device memory. The legacy whole-card and partition
+checks compare free memory against native Sysman module sums, capped to the
+UR capacity, with a 128-MiB tolerance between snapshots. Use an idle GPU for
+these comparisons.
+
+Inspect the -a output, not just LIT's final PASS: unavailable adapter versions
+and unsupported topologies are skipped explicitly. COMBINED requires Level
+Zero 1.7 root-device support. Single-tile GPUs cannot validate the two-tile
+cases. Drivers with the core usable-memory extension bypass Sysman, so the
+legacy ownership-rejection tests skip there. Such skips are not evidence
+that the Sysman fallback was exercised.
