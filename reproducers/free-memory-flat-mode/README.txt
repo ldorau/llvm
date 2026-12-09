@@ -166,9 +166,11 @@ Sysman and FLAT/COMPOSITE/COMBINED modes; it controls the affinity mask itself.
 This does not change the run_all.sh command or its allocation-based matrix.
 
 These UR tests allocate no device memory. The legacy whole-card and partition
-checks compare free memory against native Sysman module sums, capped to the
-UR capacity, with a 128-MiB tolerance between snapshots. Use an idle GPU for
-these comparisons.
+checks verify query support against native Sysman module ownership and bound
+reported free memory by the UR capacity. They do not compare separate live
+free-memory snapshots, which can change during parallel GPU tests. Exact
+module sums are checked by the hardware-independent unit tests; allocation
+accounting remains covered by the manual reproducers on an idle GPU.
 
 Inspect the -a output, not just LIT's final PASS: unavailable adapter versions
 and unsupported topologies are skipped explicitly. COMBINED requires Level
