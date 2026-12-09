@@ -1,0 +1,99 @@
+h3. 1) Description of the fix and what it fixes
+
+The Level Zero adapter now establishes memory ownership using native device topology, shared Sysman handles and PCI addresses. For tile devices, it counts only memory modules reliably attributed to that tile.
+
+Missing, unscoped or ambiguous tile data is rejected with UR_RESULT_ERROR_UNSUPPORTED_ENUMERATION. The same Sysman query logic is used for support probing and value retrieval. Consequently, SYCL no longer advertises the free-memory aspect when reliable tile-local information is unavailable.
+
+This prevents the affected legacy FLAT configuration from returning misleading values: previously, allocations on tile 0 appeared to consume memory on both tiles, while allocations on tile 1 were effectively omitted.
+
+Additional regression coverage and documentation were added separately and do not modify the runtime fix.
+
+h3. 2) State after the fix: what remains unresolved
+
+This is a correctness safeguard, not a complete repair of legacy FLAT free-memory reporting.
+
+* The affected LTS driver's legacy Sysman path still exposes unscoped memory data that cannot reliably be attributed to individual tiles.
+* Numerical free-memory queries remain unsupported on both affected FLAT tiles.
+* The patch does not repair the driver, reconstruct missing per-tile values or automatically switch to standalone Sysman.
+* Full resolution requires reliable tile-local information from the driver or another supported query path.
+* Standalone Sysman and COMPOSITE reporting already worked in the tested configuration before the patch; their successful results demonstrate preserved functionality, not functionality newly repaired by this fix.
+
+Additional validation remains necessary for the new direct UR tests on a real two-tile GPU, including partitioned COMPOSITE devices and COMBINED native-root imports. These topology-specific cases could not execute on the local validation machine.
+
+h3. 3) Tests and machines used
+
+*Primary before/after comparison*
+
+Machine: Intel Data Center GPU Max 1550, a two-tile PVC, running the LTS driver. The logs report Level Zero API 1.6 and raw driverVersion=17007402. The core usable-memory extension was not advertised.
+
+Toolchain: DPC++ 7.2.0 pre-release, based on Clang 24.0.0git, targeting x86_64 Linux; unoptimized build with assertions enabled.
+
+The hardened reproducers in reproducers/free-memory-flat-mode were run through run_all.sh:
+* orig.cpp (built as orig.x and labelled "orig" in the logs): the SYCL test program that allocates 60 GiB on the selected GPU.
+* repro.cpp (built as repro.x and labelled "repro" in the logs): the SYCL test program that allocates 16 GiB on the selected GPU.
+* Both Level Zero adapter versions, v1 and v2.
+* Legacy and standalone Sysman.
+* FLAT and COMPOSITE hierarchies.
+* Each FLAT tile used independently as the allocation target.
+* Per-device allocation deltas and recovery after freeing, with a 128-MiB tolerance.
+* Native probes recording topology, PCI addresses, module ownership and extension availability.
+
+This produces 24 allocation-test cases per build, excluding discovery and native-probe entries.
+
+*Additional local validation*
+
+Machine: two Intel Data Center GPU Max 1100 GPUs, each single-tile.
+
+The focused Sysman unit tests and new direct UR integration tests were built and run with adapter v2. The integration tests explicitly issue both the size/support query and the value query, including when the first query reports unsupported. They also exercise affinity-masked rejection and compare supported legacy COMPOSITE reporting with native Sysman totals.
+
+These tests allocate no device memory. Large allocation reproducers were not run on this shared local machine. Earlier validation also included CPU-only reproducer/Bats checks and the existing global-free-memory conformance test.
+
+h3. 4) Results with the fix
+
+Source: run_all-with-fix.log.
+
+||Configuration||Cases||Result||
+|FLAT, legacy Sysman|8|UNSUPPORTED|
+|FLAT, standalone Sysman|8|PASS|
+|COMPOSITE, legacy Sysman|4|PASS|
+|COMPOSITE, standalone Sysman|4|PASS|
+|Total|24|16 PASS, 8 UNSUPPORTED, 0 FAIL|
+
+In legacy FLAT mode, both tiles reported free_memory=0 in the support check. The reproducers therefore stopped before allocating. This confirms suppression of unreliable reporting; it does not demonstrate corrected numerical accounting in that mode.
+
+All supported allocation cases met the per-device delta and recovery checks.
+
+Local regression results:
+* All 8 hardware-independent Sysman tests passed.
+* Both focused LIT test files passed.
+* The new integration matrix recorded 14 passed test instances.
+* Two-tile ownership and partition tests skipped because the local GPUs lack the required topology.
+* COMBINED native-root tests skipped because the local driver lacks the required Level Zero 1.7 API support.
+* Adapter v1 was not enabled in the local test build.
+* Earlier CPU-only checks and the focused free-memory conformance test passed.
+
+The local skips are coverage limitations, not successful execution of those cases.
+
+h3. 5) Results without the fix
+
+Source: run_all-no-fix.log.
+
+||Configuration||Cases||Result||
+|FLAT, legacy Sysman|8|FAIL|
+|FLAT, standalone Sysman|8|PASS|
+|COMPOSITE, legacy Sysman|4|PASS|
+|COMPOSITE, standalone Sysman|4|PASS|
+|Total|24|16 PASS, 8 FAIL|
+
+Legacy FLAT incorrectly advertised free-memory support on both tiles.
+
+For example, with adapter v1:
+* Allocating 60 GiB on tile 0 reduced the reported free memory of both tiles by approximately 60 GiB.
+* Allocating 60 GiB on tile 1 changed both reported values by only 253,952 bytes, effectively omitting the allocation.
+* The 16-GiB reproducer showed the same incorrect attribution pattern.
+
+Both adapter versions failed all legacy FLAT allocation cases. Standalone FLAT and both COMPOSITE configurations passed without the patch.
+
+The newly added direct UR integration tests were not run against an unpatched build; the without-fix results above come from the allocation reproducer matrix.
+
+*Conclusion:* The demonstrated improvement is eight incorrect legacy FLAT results becoming eight explicit unsupported results, while the sixteen previously working cases remain working.

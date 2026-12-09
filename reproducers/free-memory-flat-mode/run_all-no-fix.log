@@ -1,0 +1,537 @@
+=== Compiler
+DPC++ compiler 7.2.0 (pre-release) build based on:
+clang version 24.0.0git (https://github.com/ldorau/llvm.git 53547ca873c5a1da1f622e99fdfbc8de18ff7ae4)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /home/gta/work/llvm/build/bin
+Build config: +unoptimized, +assertions
+=== Building in /tmp/tmp.agaQt4WX4t
+=== Native probe: FLAT legacy
+SYSMAN_MODE legacy
+DRIVER api=1.6 driverVersion=17007402
+CORE_USABLE_MEMORY advertised=0
+DEVICE 0 Intel(R) Data Center GPU Max 1550 core_handle=0x636e3fedfa48 flags=0 raw_core_subdeviceId=0
+  PCI=0000:8c:00.0 subdevices=0
+  SYSMAN_HANDLE 0x636e3fedfa48
+  MODULE onSubdevice=0 raw_subdeviceId=0 free_bytes=68678451200 size_bytes=68702699520 (unscoped; ID is not valid)
+DEVICE 1 Intel(R) Data Center GPU Max 1550 core_handle=0x636e3fee7db8 flags=0 raw_core_subdeviceId=1
+  PCI=0000:8c:00.0 subdevices=0
+  SYSMAN_HANDLE 0x636e3fee7db8
+  MODULE onSubdevice=0 raw_subdeviceId=0 free_bytes=68678451200 size_bytes=68702699520 (unscoped; ID is not valid)
+RESULT PROBE topology collected; allocation accounting not tested
+=== Discover: orig FLAT v1 legacy
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig FLAT v1 legacy GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68668764160
+BEFORE GPU=1 free_bytes=68668764160
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=4244000768
+AFTER GPU=1 free_bytes=4244000768
+DELTA GPU=0 consumed_bytes=64424763392
+DELTA GPU=1 consumed_bytes=64424763392
+FREED GPU=0 free_bytes=68668510208
+FREED GPU=1 free_bytes=68668510208
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=253952
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Allocate: orig FLAT v1 legacy GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68674166784
+BEFORE GPU=1 free_bytes=68674166784
+ALLOCATE GPU=1 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68673912832
+AFTER GPU=1 free_bytes=68673912832
+DELTA GPU=0 consumed_bytes=253952
+DELTA GPU=1 consumed_bytes=253952
+FREED GPU=0 free_bytes=68673912832
+FREED GPU=1 free_bytes=68673912832
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=253952
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Discover: repro FLAT v1 legacy
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro FLAT v1 legacy GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68668764160
+BEFORE GPU=1 free_bytes=68668764160
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=51488890880
+AFTER GPU=1 free_bytes=51488890880
+DELTA GPU=0 consumed_bytes=17179873280
+DELTA GPU=1 consumed_bytes=17179873280
+FREED GPU=0 free_bytes=68668760064
+FREED GPU=1 free_bytes=68668760064
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=4096
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Allocate: repro FLAT v1 legacy GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68674162688
+BEFORE GPU=1 free_bytes=68674162688
+ALLOCATE GPU=1 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68674158592
+AFTER GPU=1 free_bytes=68674158592
+DELTA GPU=0 consumed_bytes=4096
+DELTA GPU=1 consumed_bytes=4096
+FREED GPU=0 free_bytes=68674158592
+FREED GPU=1 free_bytes=68674158592
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=4096
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Discover: orig FLAT v2 legacy
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig FLAT v2 legacy GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68673032192
+BEFORE GPU=1 free_bytes=68673032192
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=4245958656
+AFTER GPU=1 free_bytes=4245958656
+DELTA GPU=0 consumed_bytes=64427073536
+DELTA GPU=1 consumed_bytes=64427073536
+FREED GPU=0 free_bytes=68670468096
+FREED GPU=1 free_bytes=68670468096
+REMAINING GPU=0 consumed_bytes=2564096
+REMAINING GPU=1 consumed_bytes=2564096
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Allocate: orig FLAT v2 legacy GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68678438912
+BEFORE GPU=1 free_bytes=68678438912
+ALLOCATE GPU=1 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68678184960
+AFTER GPU=1 free_bytes=68678184960
+DELTA GPU=0 consumed_bytes=253952
+DELTA GPU=1 consumed_bytes=253952
+FREED GPU=0 free_bytes=68678184960
+FREED GPU=1 free_bytes=68678184960
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=253952
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Discover: repro FLAT v2 legacy
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro FLAT v2 legacy GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68673036288
+BEFORE GPU=1 free_bytes=68673036288
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=51490848768
+AFTER GPU=1 free_bytes=51490848768
+DELTA GPU=0 consumed_bytes=17182187520
+DELTA GPU=1 consumed_bytes=17182187520
+FREED GPU=0 free_bytes=68670717952
+FREED GPU=1 free_bytes=68670717952
+REMAINING GPU=0 consumed_bytes=2318336
+REMAINING GPU=1 consumed_bytes=2318336
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Allocate: repro FLAT v2 legacy GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68678438912
+BEFORE GPU=1 free_bytes=68678438912
+ALLOCATE GPU=1 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68678434816
+AFTER GPU=1 free_bytes=68678434816
+DELTA GPU=0 consumed_bytes=4096
+DELTA GPU=1 consumed_bytes=4096
+FREED GPU=0 free_bytes=68678434816
+FREED GPU=1 free_bytes=68678434816
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=4096
+RESULT FAIL per-device accounting or recovery exceeded tolerance; exclude concurrent GPU activity before diagnosing a bug
+=== Native probe: FLAT standalone
+SYSMAN_MODE standalone
+DRIVER api=1.6 driverVersion=17007402
+CORE_USABLE_MEMORY advertised=0
+DEVICE 0 Intel(R) Data Center GPU Max 1550 core_handle=0x5d9446769a48 flags=0 raw_core_subdeviceId=0
+  PCI=0000:8c:00.0 subdevices=0
+  UUID_MAPPING onSubdevice=1 raw_subdeviceId=0
+  SYSMAN_HANDLE 0x5d9446782428
+  MODULE onSubdevice=1 raw_subdeviceId=0 free_bytes=68678455296 size_bytes=68702699520
+  MODULE onSubdevice=1 raw_subdeviceId=1 free_bytes=68678529024 size_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 core_handle=0x5d9446771db8 flags=0 raw_core_subdeviceId=1
+  PCI=0000:8c:00.0 subdevices=0
+  UUID_MAPPING onSubdevice=1 raw_subdeviceId=1
+  SYSMAN_HANDLE 0x5d9446782428
+  MODULE onSubdevice=1 raw_subdeviceId=0 free_bytes=68678455296 size_bytes=68702699520
+  MODULE onSubdevice=1 raw_subdeviceId=1 free_bytes=68678529024 size_bytes=68702699520
+RESULT PROBE topology collected; allocation accounting not tested
+=== Discover: orig FLAT v1 standalone
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig FLAT v1 standalone GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68668735488
+BEFORE GPU=1 free_bytes=68678512640
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=4243972096
+AFTER GPU=1 free_bytes=68678258688
+DELTA GPU=0 consumed_bytes=64424763392
+DELTA GPU=1 consumed_bytes=253952
+FREED GPU=0 free_bytes=68668481536
+FREED GPU=1 free_bytes=68678258688
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=253952
+RESULT PASS allocation charged once to the target and recovered
+=== Allocate: orig FLAT v1 standalone GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68674101248
+BEFORE GPU=1 free_bytes=68673081344
+ALLOCATE GPU=1 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68673847296
+AFTER GPU=1 free_bytes=4248317952
+DELTA GPU=0 consumed_bytes=253952
+DELTA GPU=1 consumed_bytes=64424763392
+FREED GPU=0 free_bytes=68673847296
+FREED GPU=1 free_bytes=68672827392
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=253952
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro FLAT v1 standalone
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro FLAT v1 standalone GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68668739584
+BEFORE GPU=1 free_bytes=68678512640
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=51488866304
+AFTER GPU=1 free_bytes=68678508544
+DELTA GPU=0 consumed_bytes=17179873280
+DELTA GPU=1 consumed_bytes=4096
+FREED GPU=0 free_bytes=68668735488
+FREED GPU=1 free_bytes=68678508544
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=4096
+RESULT PASS allocation charged once to the target and recovered
+=== Allocate: repro FLAT v1 standalone GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68674142208
+BEFORE GPU=1 free_bytes=68673081344
+ALLOCATE GPU=1 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68674138112
+AFTER GPU=1 free_bytes=51493208064
+DELTA GPU=0 consumed_bytes=4096
+DELTA GPU=1 consumed_bytes=17179873280
+FREED GPU=0 free_bytes=68674138112
+FREED GPU=1 free_bytes=68673077248
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=4096
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: orig FLAT v2 standalone
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig FLAT v2 standalone GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68673011712
+BEFORE GPU=1 free_bytes=68678512640
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=4245934080
+AFTER GPU=1 free_bytes=68678258688
+DELTA GPU=0 consumed_bytes=64427077632
+DELTA GPU=1 consumed_bytes=253952
+FREED GPU=0 free_bytes=68670443520
+FREED GPU=1 free_bytes=68678258688
+REMAINING GPU=0 consumed_bytes=2568192
+REMAINING GPU=1 consumed_bytes=253952
+RESULT PASS allocation charged once to the target and recovered
+=== Allocate: orig FLAT v2 standalone GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68678414336
+BEFORE GPU=1 free_bytes=68673077248
+ALLOCATE GPU=1 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68678160384
+AFTER GPU=1 free_bytes=4246003712
+DELTA GPU=0 consumed_bytes=253952
+DELTA GPU=1 consumed_bytes=64427073536
+FREED GPU=0 free_bytes=68678160384
+FREED GPU=1 free_bytes=68670513152
+REMAINING GPU=0 consumed_bytes=253952
+REMAINING GPU=1 consumed_bytes=2564096
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro FLAT v2 standalone
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro FLAT v2 standalone GPU=0
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68673011712
+BEFORE GPU=1 free_bytes=68678512640
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=51490828288
+AFTER GPU=1 free_bytes=68678508544
+DELTA GPU=0 consumed_bytes=17182183424
+DELTA GPU=1 consumed_bytes=4096
+FREED GPU=0 free_bytes=68670697472
+FREED GPU=1 free_bytes=68678508544
+REMAINING GPU=0 consumed_bytes=2314240
+REMAINING GPU=1 consumed_bytes=4096
+RESULT PASS allocation charged once to the target and recovered
+=== Allocate: repro FLAT v2 standalone GPU=1
+DEVICE_COUNT 2
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+DEVICE 1 Intel(R) Data Center GPU Max 1550 capacity_bytes=68702699520
+SUPPORT GPU=0 free_memory=1
+SUPPORT GPU=1 free_memory=1
+BEFORE GPU=0 free_bytes=68678418432
+BEFORE GPU=1 free_bytes=68673077248
+ALLOCATE GPU=1 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=68678414336
+AFTER GPU=1 free_bytes=51490893824
+DELTA GPU=0 consumed_bytes=4096
+DELTA GPU=1 consumed_bytes=17182183424
+FREED GPU=0 free_bytes=68678414336
+FREED GPU=1 free_bytes=68670763008
+REMAINING GPU=0 consumed_bytes=4096
+REMAINING GPU=1 consumed_bytes=2314240
+RESULT PASS allocation charged once to the target and recovered
+=== Native probe: COMPOSITE legacy
+SYSMAN_MODE legacy
+DRIVER api=1.6 driverVersion=17007402
+CORE_USABLE_MEMORY advertised=0
+DEVICE 0 Intel(R) Data Center GPU Max 1550 core_handle=0x57ec4012eda8 flags=0 raw_core_subdeviceId=0
+  PCI=0000:8c:00.0 subdevices=2
+  SYSMAN_HANDLE 0x57ec4012eda8
+  MODULE onSubdevice=1 raw_subdeviceId=0 free_bytes=68678451200 size_bytes=68702699520
+  MODULE onSubdevice=1 raw_subdeviceId=1 free_bytes=68678524928 size_bytes=68702699520
+RESULT PROBE topology collected; allocation accounting not tested
+=== Discover: orig COMPOSITE v1 legacy
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig COMPOSITE v1 legacy GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137346805760
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=72921788416
+DELTA GPU=0 consumed_bytes=64425017344
+FREED GPU=0 free_bytes=137346297856
+REMAINING GPU=0 consumed_bytes=507904
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro COMPOSITE v1 legacy
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro COMPOSITE v1 legacy GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137346801664
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=120166924288
+DELTA GPU=0 consumed_bytes=17179877376
+FREED GPU=0 free_bytes=137346793472
+REMAINING GPU=0 consumed_bytes=8192
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: orig COMPOSITE v2 legacy
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig COMPOSITE v2 legacy GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137351069696
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=72923750400
+DELTA GPU=0 consumed_bytes=64427319296
+FREED GPU=0 free_bytes=137348259840
+REMAINING GPU=0 consumed_bytes=2809856
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro COMPOSITE v2 legacy
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro COMPOSITE v2 legacy GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137351073792
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=120168894464
+DELTA GPU=0 consumed_bytes=17182179328
+FREED GPU=0 free_bytes=137348763648
+REMAINING GPU=0 consumed_bytes=2310144
+RESULT PASS allocation charged once to the target and recovered
+=== Native probe: COMPOSITE standalone
+SYSMAN_MODE standalone
+DRIVER api=1.6 driverVersion=17007402
+CORE_USABLE_MEMORY advertised=0
+DEVICE 0 Intel(R) Data Center GPU Max 1550 core_handle=0x616c1bf40da8 flags=0 raw_core_subdeviceId=0
+  PCI=0000:8c:00.0 subdevices=2
+  UUID_MAPPING onSubdevice=0 raw_subdeviceId=0
+  SYSMAN_HANDLE 0x616c1bf5a438
+  MODULE onSubdevice=1 raw_subdeviceId=0 free_bytes=68678455296 size_bytes=68702699520
+  MODULE onSubdevice=1 raw_subdeviceId=1 free_bytes=68678529024 size_bytes=68702699520
+RESULT PROBE topology collected; allocation accounting not tested
+=== Discover: orig COMPOSITE v1 standalone
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig COMPOSITE v1 standalone GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137346760704
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=72921743360
+DELTA GPU=0 consumed_bytes=64425017344
+FREED GPU=0 free_bytes=137346252800
+REMAINING GPU=0 consumed_bytes=507904
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro COMPOSITE v1 standalone
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro COMPOSITE v1 standalone GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137346764800
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=120166887424
+DELTA GPU=0 consumed_bytes=17179877376
+FREED GPU=0 free_bytes=137346756608
+REMAINING GPU=0 consumed_bytes=8192
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: orig COMPOSITE v2 standalone
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: orig COMPOSITE v2 standalone GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137351020544
+ALLOCATE GPU=0 bytes=64424509440 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=72923701248
+DELTA GPU=0 consumed_bytes=64427319296
+FREED GPU=0 free_bytes=137348210688
+REMAINING GPU=0 consumed_bytes=2809856
+RESULT PASS allocation charged once to the target and recovered
+=== Discover: repro COMPOSITE v2 standalone
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+RESULT LIST device discovery only; no allocations
+=== Allocate: repro COMPOSITE v2 standalone GPU=0
+DEVICE_COUNT 1
+DEVICE 0 Intel(R) Data Center GPU Max 1550 capacity_bytes=137405399040
+SUPPORT GPU=0 free_memory=1
+BEFORE GPU=0 free_bytes=137351020544
+ALLOCATE GPU=0 bytes=17179869184 tolerance_bytes=134217728
+AFTER GPU=0 free_bytes=120168841216
+DELTA GPU=0 consumed_bytes=17182179328
+FREED GPU=0 free_bytes=137348710400
+REMAINING GPU=0 consumed_bytes=2310144
+RESULT PASS allocation charged once to the target and recovered
+=== Summary
+PROGRAM   HIERARCHY  ADAPTER SYSMAN      GPU   RESULT
+l0_probe  FLAT       -       legacy      -     PROBE
+orig      FLAT       v1      legacy      0     FAIL
+orig      FLAT       v1      legacy      1     FAIL
+repro     FLAT       v1      legacy      0     FAIL
+repro     FLAT       v1      legacy      1     FAIL
+orig      FLAT       v2      legacy      0     FAIL
+orig      FLAT       v2      legacy      1     FAIL
+repro     FLAT       v2      legacy      0     FAIL
+repro     FLAT       v2      legacy      1     FAIL
+l0_probe  FLAT       -       standalone  -     PROBE
+orig      FLAT       v1      standalone  0     PASS
+orig      FLAT       v1      standalone  1     PASS
+repro     FLAT       v1      standalone  0     PASS
+repro     FLAT       v1      standalone  1     PASS
+orig      FLAT       v2      standalone  0     PASS
+orig      FLAT       v2      standalone  1     PASS
+repro     FLAT       v2      standalone  0     PASS
+repro     FLAT       v2      standalone  1     PASS
+l0_probe  COMPOSITE  -       legacy      -     PROBE
+orig      COMPOSITE  v1      legacy      0     PASS
+repro     COMPOSITE  v1      legacy      0     PASS
+orig      COMPOSITE  v2      legacy      0     PASS
+repro     COMPOSITE  v2      legacy      0     PASS
+l0_probe  COMPOSITE  -       standalone  -     PROBE
+orig      COMPOSITE  v1      standalone  0     PASS
+repro     COMPOSITE  v1      standalone  0     PASS
+orig      COMPOSITE  v2      standalone  0     PASS
+repro     COMPOSITE  v2      standalone  0     PASS

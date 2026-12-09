@@ -1,0 +1,55 @@
+There are two separate problems: defective legacy Level Zero Sysman reporting, and UR accepting that reporting as valid tile-local information. The [#24088|https://github.com/intel/llvm/pull/24088] pull request fixes the latter defensively; it does not repair the former.
+
+h3. 1) The root cause of the problem
+
+On the affected Max 1550/LTS configuration:
+
+* FLAT mode exposes each physical tile as a *root device*. That is expected FLAT behavior.
+* Legacy Sysman exposes an *unscoped memory module* through each tile's handle.
+* Those queries effectively report the same tile-0 memory state: allocating on tile 0 reduces both reported values, whereas allocating on tile 1 is effectively invisible.
+
+The issue's *March 3 native Level Zero reproducer* shows the incorrect reporting without SYCL or UR. Therefore, this cannot be explained solely by UR summing modules incorrectly.
+
+The evidence points to incorrect memory-resource association/accounting in the *legacy NEO Level Zero Sysman path*. It does not establish the exact faulty driver function: the problem could be in module construction, handle-to-tile mapping, or the implementation behind {{zesMemoryGetState()}}.
+
+Importantly, {{onSubdevice=false}} alone is not proof of a driver defect: it means the resource belongs to the calling Sysman device. The stronger evidence is that the returned state does not track allocations on that device correctly.
+
+h3. 2) Where should it be fixed?
+
+*Both components have responsibilities, but restoring correct numerical reporting requires fixing or replacing the affected driver query path.*
+
+||Component||Required correction||
+|Level Zero driver / Sysman|Return correctly associated memory modules and free-memory state for the requested device, or explicitly report the configuration as unsupported.|
+|UR Level Zero adapter|Distinguish logical FLAT roots from whole-card devices, respect module ownership, and avoid advertising or returning unreliable free-memory information.|
+
+Allocation and reporting are separate: device allocation uses *Level Zero Core*; the affected free-memory fallback calls {{zesDeviceEnumMemoryModules()}}, {{zesMemoryGetProperties()}} and {{zesMemoryGetState()}}.
+
+The newer Core usable-memory query is preferred when available, but the LTS logs show that extension is *not advertised*, so moving reporting to Core elsewhere does not resolve this configuration.
+
+Standalone Sysman already passed the allocation tests without the [#24088|https://github.com/intel/llvm/pull/24088] pull request. It is an available working path in the tested setup, but this patch neither selects it automatically nor repairs legacy Sysman.
+
+h3. 3) The [#24088|https://github.com/intel/llvm/pull/24088] pull request is a real UR correctness fix and a mitigation for the overall issue, not a complete functional fix.
+
+The pre-fix UR implementation contains identifiable problems:
+
+{code:cpp}
+if (ZesDeviceData.SubDeviceId == ZesMemProperties.subdeviceId ||
+    !ZesDeviceData.SubDevice)
+{code}
+
+In the parent revision's {{unified-runtime/source/adapters/level_zero/common/device.cpp:980-987}}, this effectively assumes *"root device means whole card; include every module."* That assumption does not hold for FLAT tiles. It also compares a module's {{subdeviceId}} without requiring {{onSubdevice=true}}.
+
+Additionally:
+
+* The support query checked only whether modules existed, not whether they provided usable information for this device.
+* If modules existed but none matched, the value query could return successful *zero free memory*, conflating missing information with exhausted memory.
+
+The pull request corrects those behaviors by validating ownership, sharing the Sysman path between support and value queries, and returning unsupported when usable data is missing.
+
+The before/after results demonstrate its actual effect:
+
+||Configuration||Without fix||With fix||
+|Legacy FLAT|8 incorrect results|8 unsupported results|
+|Standalone FLAT and COMPOSITE|16 passes|16 passes|
+
+*UR must stop returning misleading information; the driver-side reporting problem must be resolved to restore useful numerical values.* The pull request addresses the first obligation, not the second.

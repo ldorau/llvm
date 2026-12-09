@@ -79,6 +79,9 @@ Sysman uses ZES_ENABLE_SYSMAN=1; standalone uses zesInit and UUID mapping.
 The UR initialization settings are set to match. Unset ZE_AFFINITY_MASK:
 hiding a tile defeats the intended topology test. GPU_INDICES limits which
 devices receive allocations without hiding their peers from the queries.
+The runtime conservatively rejects ambiguous masked roots, including independent
+single-tile GPUs when the available topology cannot prove they are whole cards.
+Removing this check would re-enable incorrect reporting for hidden FLAT peers.
 
 Start without allocating device memory:
 
